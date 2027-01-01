@@ -1,0 +1,51 @@
+# Puts up the website changes the owner approved in Foundation Layer. Does nothing until the
+# repository variable FL_BASE_URL and the secret FL_WEBSITE_KEY are set.
+name: Put up approved changes
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: iris-publish
+jobs:
+  publish:
+    if: vars.FL_BASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FL_BASE_URL: ${{ vars.FL_BASE_URL }}
+      FL_WEBSITE_KEY: ${{ secrets.FL_WEBSITE_KEY }}
+      RESULTS: ${{ runner.temp }}/results.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect and make the approved changes
+        run: |
+          node tools/fl-publish.js apply "$RESULTS"
+          node tools/build-listings.js --check
+      - name: Publish, and wait until the site shows it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to publish"; exit 0; fi
+          git -c user.name="Iris (Foundation Layer)" -c user.email="iris@users.noreply.github.com" \
+            commit -q -m "site: changes the owner approved in Foundation Layer"
+          git push
+          ref=$(git rev-parse HEAD)
+          echo "COMMIT_REF=$ref" >> "$GITHUB_ENV"
+          # a push made by a workflow may not start a Pages build by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
+          for _ in $(seq 40); do
+            built=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.commit + " " + .status' || true)
+            [ "$built" = "$ref built" ] && exit 0
+            sleep 15
+          done
+          echo "::error::the change was saved but the site has not shown it yet"; exit 1
+      - name: Tell Foundation Layer
+        run: node tools/fl-publish.js report "$RESULTS"
