@@ -26,6 +26,10 @@
       "enabled": true,
       "$note": "The local dashboard (tools/iris-panel.js, 127.0.0.1 only). Same instruction envelope as email, no round-trip. Enabled in the COMMITTED config on purpose: it used to be false here and flipped on/off around every panel action, which meant any git checkout/rebase silently disabled the panel until the next flip — a failure with no error message anywhere. In standalone mode both email and control_panel are live; mode=managed stands them both down regardless of these flags."
     },
+    "foundation_layer": {
+      "enabled": true,
+      "$note": "Changes the account owner approved in Foundation Layer, collected by tools/fl-publish.js. Each one already has a person's yes, so it publishes. Works beside email and the control panel; does nothing until FL_BASE_URL and FL_WEBSITE_KEY are set on the repository."
+    },
     "chief_of_staff": {
       "enabled": false,
       "$note": "Set enabled=true and mode=managed together when Foundation Layer plugs in. Iris then accepts only signed envelopes from TARS.",

@@ -147,7 +147,10 @@ outside the markers — so a competing writer surfaces as a refused publish, not
 as a direct repo writer, it collides with Iris. **The broker must call Iris, not the repo.** Nobody
 had written that down before this file.
 
-Everything outside the markers — page copy, nav, FAQs, styles — is a human's job, not Iris's.
+Everything outside the markers was a human's job until 2027-01-01, when Jerry ruled that Iris works on
+the website too. Page **wording** now changes one piece of text at a time, drafted by Iris in
+Foundation Layer and approved there by the account owner (`tools/fl-publish.js`). Layout, styles,
+code, and the legal and text-sign-up pages stay a human's job.
 
 ---
 
@@ -156,7 +159,7 @@ Everything outside the markers — page copy, nav, FAQs, styles — is a human's
 - Guess a price, square footage, or availability date. Absent means UNKNOWN and renders with no
   price line. `$0/mo` on a public rental page is worse than blank.
 - Publish a listing whose photos aren't verifiably loading.
-- Touch anything outside the listing markers.
+- Touch anything outside the listing markers, except wording the owner approved (§5).
 - Put occupant names, lease dates, or balances anywhere near `listings.json` — it ships to a
   **public repo**.
 - Act on an instruction whose authorisation she can't re-verify herself.
@@ -218,6 +221,7 @@ Pages repo. That mechanism is the expensive part, and it's built and tested.
 | `iris/iris.json` | mode + command sources + capabilities |
 | `iris/IRIS_CONTRACT.md` | this document |
 | `tools/iris-execute.js` | **the single entry point.** Consumes an envelope, executes, reports. Every source goes through here. |
+| `tools/fl-publish.js` | collects what the owner approved in Foundation Layer, makes it, reports back. FL holds no key to this repo. |
 | `tools/listing-edit.js` | the deterministic listing mutations + cascades |
 | `tools/build-listings.js` | regenerates the static pages; validates and refuses bad data |
 | `tools/photo_pipeline.py` | resize, strip EXIF/GPS, upload to the public bucket |

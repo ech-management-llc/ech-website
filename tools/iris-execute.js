@@ -127,6 +127,7 @@ function allowedSources(cfg) {
     const list = [];
     if (cs.email?.enabled) list.push('email');
     if (cs.control_panel?.enabled) list.push('control_panel');
+    if (cs.foundation_layer?.enabled) list.push('foundation_layer');
     return { mode, sources: list };
   }
   return { mode, sources: [] };
